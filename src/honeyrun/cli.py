@@ -200,6 +200,10 @@ def main(argv: list[str] | None = None) -> int:
         host = bait.hostname()
         baits.append(bait.identity(host))   # a unique hostname: seeing it in traffic means fingerprinting
         if not args.static_only and not args.installed:
+            # '' for both is the user asking for no run, like --static-only. Finding nothing to run is not.
+            if not plan.phases and not (args.install == "" and args.run == ""):
+                pre.append(Finding("medium", "not-run", "nothing was run: no install or run step was found, so the code was "
+                                   "read but never observed", "pass --install or --run to say how to start it"))
             runtime = pick_runtime(args.runtime, args.allow_runc, args.engine)
             runtime_label = runtime.label
             job = {"network": args.network, "phases": plan.phases, "hostname": host,

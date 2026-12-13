@@ -94,7 +94,9 @@ def compare(prev: dict, cur: dict) -> list[Finding]:
     new_hosts = sorted(set(cur.get("hosts", [])) - set(prev.get("hosts", [])))
     if new_hosts and prev.get("hosts") is not None:
         out.append(Finding("medium", "new-hosts", f"contacts new hosts {since}: {', '.join(new_hosts[:5])}", "", "history"))
-    new_findings = sorted(set(cur.get("findings", [])) - set(prev.get("findings", [])))
+    # not-run says how far honeyrun got, not what the code did: on its own it is no regression
+    new_findings = sorted(f for f in set(cur.get("findings", [])) - set(prev.get("findings", []))
+                          if not f.startswith("not-run|"))
     if prev.get("verdict") == "PASS" and cur.get("verdict") != "PASS" and new_findings:
         out.append(Finding("high", "regressed", f"was LOOKS SAFE {since}, now it is not",
                            "; ".join(x.split("|", 1)[1] for x in new_findings[:3]), "history"))

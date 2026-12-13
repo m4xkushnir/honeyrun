@@ -171,19 +171,22 @@ honeyrun asks you to distrust code you haven't checked, so it shouldn't ask for 
 | | npm | PyPI | Total |
 |---|---:|---:|---:|
 | **NOT SAFE** | 20 | 13 | **33** |
-| UNCLEAR | 15 | 20 | 35 |
-| LOOKS SAFE (missed) | 15 | 17 | 32 |
+| UNCLEAR | 15 | 30 | 45 |
+| LOOKS SAFE (missed) | 15 | 7 | 22 |
 | NOT SAFE from reading the code alone | 1 | 0 | 1 |
 
 One of them, `sap-cd` (npm), reads as harmless. When installed, it runs `whoami`, `hostname` and `env` and sends the AWS, GitHub, OpenAI and Anthropic keys from the environment to an out-of-band collaborator server. honeyrun sees the four planted keys leave and names the server.
 
-Why the misses are missed, from the logs of the run:
+**A correction.** This table first showed 35 UNCLEAR and 32 LOOKS SAFE. In 10 of those 32, all PyPI packages with no `setup.py` or `pyproject.toml`, honeyrun found nothing to install or run, so it executed nothing and still said LOOKS SAFE. That was wrong: releases after 0.1.2 say UNCLEAR when nothing ran (rule [`not-run`](docs/RULES.md)). The table is the same run with those 10 rescored, not a new run. NOT SAFE didn't change.
 
-- **Windows-only payloads.** Some samples call `ctypes.windll` or other Windows APIs. The sandbox is Linux, so they crash before doing anything.
-- **Broken packages.** Missing files (`Cannot find module './postinstall.js'`), corrupted tarballs, tools like `bun` that aren't installed, Python version pins.
-- **Payloads that wait for something specific:** a function call, a particular argument, a missing credential (`Missing Airtable credentials`), or a live server that answers with a second stage.
+Why the other 22 were missed, from the logs of the run:
 
-"UNCLEAR" usually means honeyrun saw an unexpected host, obfuscated code or an install that couldn't finish, without hard proof of theft. That's a reason to look before installing, not a pass. This benchmark also drove fixes: the first run caught 14 of the 100; adding common build tools and libraries to the sandbox, out-of-band hosts and machine-fingerprinting detection brought it to 33.
+- **Loaded, nothing seen (12 npm).** No install hook, and loading the package did nothing visible. The payload may wait for a function call or a live server. The benchmark script also ignores errors while loading an npm package, so some of these may have crashed instead.
+- **Crashed on load (4).** A Windows-only call (`ctypes.windll`) in a Linux sandbox, compiled Python that wouldn't load, a missing credential (`Missing Airtable credentials`) and missing command-line arguments.
+- **Installed but never imported (3 PyPI).** The benchmark script found no module to import, so only the install was watched.
+- **Ran and stayed quiet (3).** Two npm install hooks and one PyPI import finished without doing anything suspicious.
+
+"UNCLEAR" usually means honeyrun saw an unexpected host, obfuscated code, an install that couldn't finish or nothing it could run, without hard proof of theft. That's a reason to look before installing, not a pass. This benchmark also drove fixes: the first run caught 14 of the 100; adding common build tools and libraries to the sandbox, out-of-band hosts and machine-fingerprinting detection brought it to 33.
 
 ### Fixtures and real projects
 

@@ -1,1 +1,1 @@
-{ "verdict": "PASS", "rules": [] }
+{ "verdict": "PASS", "rules": [], "run": "python3 main.py" }

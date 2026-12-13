@@ -56,6 +56,7 @@ Every finding has a rule id, a severity and a short piece of evidence. Severity 
 | `sandbox-detection`, `obfuscation`, `downloader`, `privilege` | medium | probing for containers or debuggers, decode-and-run one-liners, `curl`/`wget`, `sudo`/`nsenter` |
 | `delayed-activation`, `ci-triggered` | high | behaviour that appears only with the clock 45 days ahead or after repeated runs, or only when it believes it's in CI (`--deep`) |
 | `incomplete` | medium, high | the install failed or timed out, the MCP server never answered, the clock could not be shifted, evidence was truncated. A quiet run is never reported as clean |
+| `not-run` | medium | no install or run step was found, so nothing was executed. Pass `--install` or `--run`. Not raised with `--static-only`, or when both are set to `''` |
 
 ## Compared with the last check (local history)
 

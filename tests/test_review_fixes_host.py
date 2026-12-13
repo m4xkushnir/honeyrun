@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from honeyrun import aisafety, cli, detect, installed, report, sandbox, sources
+from honeyrun import aisafety, cli, detect, history, installed, report, sandbox, sources
 from honeyrun.analyze import Analysis, Finding
 from honeyrun.safeio import safe_read
 
@@ -224,6 +224,44 @@ class CliErrors(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 cli.main([d, "--static-only", "--no-history", "--json", str(nested)])
             self.assertTrue(nested.exists())
+
+
+class NothingRan(unittest.TestCase):
+    """Code that honeyrun found no way to start must not come back as LOOKS SAFE."""
+
+    def check(self, *extra, files=None):
+        ran = {"meta.json": json.dumps({"phases": [], "phases_requested": 0}).encode()}
+        with tempfile.TemporaryDirectory() as d:
+            for name, text in (files or {"pkg/__init__.py": "x = 1\n"}).items():
+                p = Path(d, "src", name)
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(text)
+            out = Path(d, "r.json")
+            with mock.patch.object(cli, "pick_runtime"), mock.patch.object(cli, "ensure_image"), \
+                    mock.patch.object(cli, "run_job", return_value=ran), contextlib.redirect_stdout(io.StringIO()):
+                cli.main([str(Path(d, "src")), "--no-history", "--no-intel", "--json", str(out), *extra])
+            rep = json.loads(out.read_text())
+        return rep["verdict"], {f["rule"] for f in rep["findings"]}
+
+    def test_no_install_or_run_step_is_unclear(self):
+        verdict, rules = self.check()
+        self.assertEqual(verdict, "WARN")
+        self.assertIn("not-run", rules)
+
+    def test_a_detected_step_is_not_flagged(self):
+        _, rules = self.check(files={"setup.py": "from setuptools import setup\nsetup()\n"})
+        self.assertNotIn("not-run", rules)
+
+    def test_asking_for_no_run_is_not_flagged(self):
+        for extra in (("--static-only",), ("--install", "", "--run", "")):
+            self.assertEqual(self.check(*extra), ("PASS", set()), extra)
+
+    def test_not_run_alone_is_not_a_regression(self):
+        prev = {"verdict": "PASS", "findings": [], "hosts": []}
+        cur = {"verdict": "WARN", "findings": ["not-run|nothing was run"], "hosts": []}
+        self.assertNotIn("regressed", {f.rule for f in history.compare(prev, cur)})
+        cur["findings"].append("bait-read|read a planted key")
+        self.assertIn("regressed", {f.rule for f in history.compare(prev, cur)})
 
 
 class MarkdownInert(unittest.TestCase):
