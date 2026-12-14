@@ -196,7 +196,7 @@ Every number below comes from CI, under gVisor on `ubuntu-latest`, on every push
 
 | Malicious flagged | Benign flagged | Exact rule match | Median time per check |
 |:---:|:---:|:---:|:---:|
-| **25 / 25** | **0 / 7** | **32 / 32** | **2.4 s** |
+| **25 / 25** | **0 / 7** | **32 / 32** | **3.1 s** |
 
 **False positives on well-known projects, with real network and the time-shifted pass:**
 
@@ -209,8 +209,8 @@ Every number below comes from CI, under gVisor on `ubuntu-latest`, on every push
 | pallets/markupsafe | ok | | | LOOKS SAFE |
 | psf/requests | ok | | | LOOKS SAFE |
 | modelcontextprotocol/servers `src/fetch` | ok | ok | 1 | LOOKS SAFE |
-| modelcontextprotocol/servers `src/time` | ok | ok | 2 | LOOKS SAFE |
-| modelcontextprotocol/servers `src/git` | ok | ok | 12 | LOOKS SAFE |
+| modelcontextprotocol/servers `src/time` | ok | ok | 3 | LOOKS SAFE |
+| modelcontextprotocol/servers `src/git` | ok | ok | 14 | LOOKS SAFE |
 
 **0 of 9 flagged**, and every install succeeded. CI fails if one doesn't, so a clean result can't hide a broken run. The same fixtures also run under rootless Podman, with no Docker at all, and the unit tests run on Linux, macOS and Windows.
 
