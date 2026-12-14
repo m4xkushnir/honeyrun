@@ -142,7 +142,7 @@ The code being checked may try to talk to the AI that reads the results. honeyru
 ## In CI or in the cloud
 
 ```yaml
-- uses: m4xkushnir/honeyrun@44560d9d8481c14e1f51dd225ef2d32ca037b56b # v0.1.2
+- uses: m4xkushnir/honeyrun@d2b721e11dafb02a0946b8f684bcd28ac1d228bc # v0.1.4
   with:
     target: .              # or owner/repo, npm:name, pypi:name
     network: open          # offline | open
@@ -159,7 +159,7 @@ honeyrun asks you to distrust code you haven't checked, so it shouldn't ask for 
 
 - **Releases are signed and attested.** Each release's wheel and sdist are built in GitHub Actions, published to PyPI with [Trusted Publishing](https://docs.pypi.org/trusted-publishers/) (no stored tokens) and carry a Sigstore build-provenance attestation. PyPI shows it on the file page (PEP 740), and `gh attestation verify honeyrun-0.1.4-py3-none-any.whl --repo m4xkushnir/honeyrun` checks a downloaded file.
 - **Tags and commits are signed.** Run `git tag -v v0.1.4` after cloning.
-- **Pin the Action to a commit SHA**, not a branch: `uses: m4xkushnir/honeyrun@44560d9d8481c14e1f51dd225ef2d32ca037b56b # v0.1.2`. honeyrun's own workflows pin every action the same way.
+- **Pin the Action to a commit SHA**, not a branch: `uses: m4xkushnir/honeyrun@d2b721e11dafb02a0946b8f684bcd28ac1d228bc # v0.1.4`. honeyrun's own workflows pin every action the same way.
 - **Zero runtime dependencies.** Nothing else gets pulled in when you install it.
 
 ## Benchmark
