@@ -177,7 +177,7 @@ honeyrun asks you to distrust code you haven't checked, so it shouldn't ask for 
 
 One of them, `sap-cd` (npm), reads as harmless. When installed, it runs `whoami`, `hostname` and `env` and sends the AWS, GitHub, OpenAI and Anthropic keys from the environment to an out-of-band collaborator server. honeyrun sees the four planted keys leave and names the server.
 
-**A correction.** This table first showed 35 UNCLEAR and 32 LOOKS SAFE. In 10 of those 32, all PyPI packages with no `setup.py` or `pyproject.toml`, honeyrun found nothing to install or run, so it executed nothing and still said LOOKS SAFE. That was wrong: releases after 0.1.2 say UNCLEAR when nothing ran (rule [`not-run`](docs/RULES.md)). The table is the same run with those 10 rescored, not a new run. NOT SAFE didn't change.
+**A correction.** This table first showed 35 UNCLEAR and 32 LOOKS SAFE. In 10 of those 32, all PyPI packages with no `setup.py` or `pyproject.toml`, honeyrun found nothing to install or run, so it executed nothing and still said LOOKS SAFE. That was wrong: releases after 0.1.2 say UNCLEAR when nothing ran (rule [`not-run`](docs/RULES.md)). The table is the same run with those 10 rescored, not a new run. NOT SAFE didn't change. That run used a Debian 12 sandbox with Python 3.11; the sandbox has since moved to Debian 13 with Python 3.13, and the malware hasn't been run on it.
 
 Why the other 22 were missed, from the logs of the run:
 
